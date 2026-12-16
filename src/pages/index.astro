@@ -56,7 +56,8 @@
     input.blank, select.blank {
       font: inherit; color: inherit; background: transparent; border: none;
       border-bottom: 1px solid #8a8271; border-radius: 0; padding: 0 4px;
-      text-align: center; -moz-appearance: textfield; appearance: textfield;
+      text-align: center; -moz-appearance: textfield; appearance: none;
+      box-sizing: border-box; height: 30px; line-height: 30px; vertical-align: middle;
     }
     input.blank::-webkit-outer-spin-button, input.blank::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     input.oz { width: 64px; }
@@ -68,7 +69,7 @@
     .split-bar .s { background: #b9bec4; flex: 1; }
     .split-labels { display: flex; justify-content: space-between; font-size: 0.72em; color: #7a7263; margin-top: 3px; }
     .since { margin: 24px 0 0 30px; font-size: 0.92em; line-height: 2.1; }
-    .since .row { display: grid; grid-template-columns: 74px 64px 84px 1fr; align-items: baseline; }
+    .since .row { display: grid; grid-template-columns: 74px 64px 84px 1fr; align-items: center; min-height: 38px; }
     .since h2 { font-size: 0.8em; letter-spacing: 0.14em; color: #2f5d50; margin: 0; font-weight: bold; }
     .gain-result { line-height: 1.5; font-size: 0.95em; }
     .gain-result .note, .note { color: #7a7263; font-size: 0.85em; }
@@ -166,7 +167,7 @@
     </div>
 
     <div class="since">
-      <h2>SINCE YOU GOT IT</h2>
+      <h2>GAIN SINCE ACQUIRED</h2>
       <div class="row">
         <span>Gold</span><select class="blank" id="gold-quarter">
           <option value="">Qtr</option><option value="1">Q1</option><option value="2">Q2</option><option value="3">Q3</option><option value="4">Q4</option>
