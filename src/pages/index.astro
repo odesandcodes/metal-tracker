@@ -323,12 +323,12 @@
       if (!oz || !prices) { out.innerHTML = ""; return; }
       const price = prices[type];
 
-      function gainLine(label, then, note) {
+      function gainLine(then, note) {
+        // Just the numbers: the blanks above already say when.
         const gain = oz * (price - then);
         const pct = ((price - then) / then) * 100;
         const isUp = gain >= 0;
-        return `\u2014 ${label} (spot ~${fmtThen(type, then)}/oz): ` +
-          `<span class="${isUp ? "up" : "down"}">${isUp ? "+" : "-"}${money(Math.abs(gain))} (${isUp ? "+" : ""}${pct.toFixed(1)}%)</span>` +
+        return `\u2014 <span class="${isUp ? "up" : "down"}">${isUp ? "+" : "-"}${money(Math.abs(gain))} (${isUp ? "+" : ""}${pct.toFixed(1)}%)</span>` +
           (note ? ` <span class="note">${note}</span>` : "");
       }
 
@@ -336,7 +336,7 @@
         const key = `${year}Q${quarter}`;
         const row = QUARTERS[key];
         if (row) {
-          out.innerHTML = gainLine(`since ${year} Q${quarter}`, row[idx]);
+          out.innerHTML = gainLine(row[idx]);
         } else if (key > LAST_QUARTER) {
           out.innerHTML = `<span class="note">\u2014 that quarter isn't finished yet; gain shows once it's in the table (through ${LAST_QUARTER.replace("Q", " Q")}).</span>`;
         } else {
@@ -348,8 +348,8 @@
         const q2 = QUARTERS[`${year}Q2`];
         const q3 = QUARTERS[`${year}Q3`];
         if (q2 && q3) {
-          out.innerHTML = gainLine(`since ${year}`, (q2[idx] + q3[idx]) / 2,
-            `No quarter picked \u2014 mid-${year} spot. Pick one for a tighter number.`);
+          out.innerHTML = gainLine((q2[idx] + q3[idx]) / 2,
+            `mid-${year} spot. Pick quarter for closer estimate.`);
         } else if (year > 2026) {
           out.innerHTML = `<span class="note">\u2014 that year hasn't happened yet.</span>`;
         } else {
