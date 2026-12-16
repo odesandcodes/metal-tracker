@@ -7,7 +7,7 @@ Formerly Metalz-Calc, briefly Scrooge's Ledger — the proprietor signs at the b
 ## How it works
 
 1. **Spot today** loads from CoinGecko (PAX Gold and Kinesis Silver, tokens backed by 1 troy oz each — a close proxy for the spot price in the news). One call on page load, and a fresh call when you hit Reckon gain, so the number is current at the moment you ask. Accuracy to the dollar, not the penny or the minute.
-2. **Quick tally:** enter your **ounces** for gold and/or silver and the values and full total ("In the bin") keep themselves as you type. No dates, no button.
+2. **Quick tally:** enter your **ounces** for gold and/or silver and the values and full total ("In the cash-box") keep themselves as you type. No dates, no button.
 3. Optionally enter **when you got them** — quarter and year, e.g. Q2 2008. Year only works too: the app falls back to mid-year spot (Q2/Q3 average) and says so, since a rough memory deserves a labelled rough number, not a nag.
 4. Click **Reckon gain** for a fresh spot and your gain since that quarter, using the same ounces from the tally.
 
