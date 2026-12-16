@@ -8,7 +8,7 @@ A home tool, not a trading terminal: what are my gold and silver ounces worth to
 
 1. **Spot today** loads from CoinGecko (PAX Gold and Kinesis Silver, tokens backed by 1 troy oz each — a close proxy for the spot price in the news). One call on page load, and a fresh call when you hit Calculate, so the number is current at the moment you ask. Accuracy to the dollar, not the penny or the minute.
 2. Enter your **ounces** for gold and/or silver.
-3. Optionally enter **when you got them** — quarter and year, e.g. Q2 2008.
+3. Optionally enter **when you got them** — quarter and year, e.g. Q2 2008. Year only works too: the app falls back to mid-year spot (Q2/Q3 average) and says so, since a rough memory deserves a labelled rough number, not a nag.
 4. Click **Calculate Value** to see today's value, the gold/silver split, and your gain since that quarter.
 
 If CoinGecko doesn't answer, the app says prices are unavailable and points you to [Kitco](https://www.kitco.com/price). It never invents fallback prices.

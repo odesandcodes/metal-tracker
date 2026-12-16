@@ -358,21 +358,41 @@ export const prerender = true;
         const total = oz * price;
         let html = `<div>Value today: <strong>$${total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></div>`;
 
+        function gainLine(label, then, note) {
+          const gain = oz * (price - then);
+          const pct = ((price - then) / then) * 100;
+          const isUp = gain >= 0;
+          return `<div style="margin-top:5px">${label} (spot ~${fmtThen(type, then)}/oz): ` +
+            `<span class="${isUp?'up':'down'}">${isUp?'+':'-'}$${Math.abs(gain).toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})} (${isUp?'+':''}${pct.toFixed(1)}%)</span>` +
+            (note ? `<div style="font-size:0.85em;color:#666">${note}</div>` : '') + `</div>`;
+        }
+
         if (quarter && year) {
           const key = `${year}Q${quarter}`;
           const row = QUARTERS[key];
           if (row) {
-            const then = row[idx];
-            const gain = oz * (price - then);
-            const pct = ((price - then) / then) * 100;
-            const isUp = gain >= 0;
-            html += `<div style="margin-top:5px">Since ${year} Q${quarter} (spot ~${fmtThen(type, then)}/oz): ` +
-              `<span class="${isUp?'up':'down'}">${isUp?'+':'-'}$${Math.abs(gain).toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})} (${isUp?'+':''}${pct.toFixed(1)}%)</span></div>`;
+            html += gainLine(`Since ${year} Q${quarter}`, row[idx]);
           } else if (key > LAST_QUARTER) {
             html += `<div style="margin-top:5px;color:#666">That quarter isn't finished yet — gain shows once it's in the table (through ${LAST_QUARTER.replace('Q', ' Q')}).</div>`;
           } else {
             html += `<div style="margin-top:5px;color:#666">Quarterly table starts 1995 Q1 — no gain line before that.</div>`;
           }
+        } else if (year && !quarter) {
+          // No quarter picked: fall back to mid-year spot (Q2/Q3 average),
+          // labelled as the rougher number it is.
+          const q2 = QUARTERS[`${year}Q2`];
+          const q3 = QUARTERS[`${year}Q3`];
+          if (q2 && q3) {
+            const midYear = (q2[idx] + q3[idx]) / 2;
+            html += gainLine(`Since ${year}`, midYear,
+              `No quarter picked — using mid-${year} spot. Pick a quarter for a tighter number.`);
+          } else if (year > 2026) {
+            html += `<div style="margin-top:5px;color:#666">That year hasn't happened yet — no gain line from the future.</div>`;
+          } else {
+            html += `<div style="margin-top:5px;color:#666">Quarterly table starts 1995 Q1 — no gain line before that.</div>`;
+          }
+        } else if (quarter && !year) {
+          html += `<div style="margin-top:5px;color:#666">Add the year too and I'll show gain since you got it.</div>`;
         }
 
         resEl.innerHTML = html;
