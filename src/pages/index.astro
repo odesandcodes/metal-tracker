@@ -1,31 +1,41 @@
 ---
-// --- Server Side (Static Shell) ---
-export const prerender = true; 
+export const prerender = true;
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2c3e50" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Metalz" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Metalz-Calc</title>
     <style>
       :root { --bg: #f4f4f9; --card: #ffffff; --gold: #d4af37; --silver: #7f8c8d; --text: #333; --empty: #e0e0e0; }
-      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 20px; margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
-      
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 20px; margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; }
+
       .dashboard { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 20px; }
-      
+
       .card { background: var(--card); padding: 2rem; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.05); }
-      
+
       h1 { margin: 0; font-size: 2rem; text-align: center; color: #222; font-weight: 800; letter-spacing: -0.5px; }
-      
+
       .badge-container { text-align: center; margin: 10px 0 25px 0; }
       .badge { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #555; background: #fff; padding: 6px 16px; border-radius: 30px; border: 1px solid #e0e0e0; }
       .badge-sub { display: block; font-size: 0.7rem; color: #999; margin-top: 3px; font-weight: 400; }
-      
-      /* --- LAYOUT GRID --- */
+
+      .unavailable { display: none; text-align: center; font-size: 0.9rem; color: #666; background: #fdf6e3; border: 1px solid #f0e0b0; border-radius: 12px; padding: 14px; margin-bottom: 20px; line-height: 1.5; }
+      .unavailable.visible { display: block; }
+      .unavailable a { color: #333; font-weight: 600; }
+      .retry-btn { width: auto; display: inline-block; margin: 8px 0 0 0; padding: 8px 18px; font-size: 0.9rem; border-radius: 20px; }
+
       .calc-wrapper { display: flex; flex-direction: column; gap: 40px; }
-      
+
       @media (min-width: 768px) {
         .calc-wrapper { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 40px; }
         .chart-col { border-left: 1px solid #eee; padding-left: 40px; min-height: 340px; display: flex; flex-direction: column; justify-content: center; }
@@ -40,34 +50,35 @@ export const prerender = true;
 
       .input-group { margin-bottom: 20px; }
       .group-label { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+      .got-it { font-size: 0.75rem; font-weight: 400; color: #999; }
       .dot { width: 10px; height: 10px; border-radius: 50%; }
-      .input-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
-      input { width: 100%; padding: 14px; border: 1px solid #e0e0e0; border-radius: 10px; font-size: 16px; box-sizing: border-box; background: #fff; -webkit-appearance: none; transition: border 0.2s; }
-      input:focus { outline: none; border-color: #333; }
-      
+      .input-row { display: grid; grid-template-columns: 1.3fr 0.8fr 1fr; gap: 10px; }
+      input, select { width: 100%; padding: 14px; border: 1px solid #e0e0e0; border-radius: 10px; font-size: 16px; box-sizing: border-box; background: #fff; -webkit-appearance: none; appearance: none; transition: border 0.2s; color: var(--text); }
+      input:focus, select:focus { outline: none; border-color: #333; }
+
       .res-box { margin-top: 10px; font-size: 0.9rem; padding: 15px; background: #f8f9fa; border-radius: 10px; display: none; line-height: 1.5; border-left: 4px solid #ccc; }
       .res-box.visible { display: block; animation: slideDown 0.2s ease-out; }
       .up { color: #16a34a; font-weight: 700; }
       .down { color: #dc2626; font-weight: 700; }
-      
-      button { width: 100%; background: #222; color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; margin-top: 10px; transition: background 0.2s; }
+
+      button { width: 100%; background: #222; color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; margin-top: 10px; transition: background 0.2s, opacity 0.2s; }
       button:active { transform: scale(0.98); }
-      
-      /* --- CHART STYLES (Placeholder Mode) --- */
+      button:disabled { opacity: 0.35; cursor: default; transform: none; }
+
       .chart-col { display: flex; flex-direction: column; align-items: center; }
-      
-      .donut-chart { 
-        position: relative; width: 220px; height: 220px; border-radius: 50%; 
-        background: var(--empty); /* Default Grey */
+
+      .donut-chart {
+        position: relative; width: 220px; height: 220px; border-radius: 50%;
+        background: var(--empty);
         transition: background 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
         box-shadow: inset 0 0 20px rgba(0,0,0,0.03);
       }
-      
+
       .donut-hole { position: absolute; top: 15px; left: 15px; width: 190px; height: 190px; background: var(--card); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
       .total-lbl { font-size: 0.75rem; color: #999; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
       .total-val { font-size: 1.8rem; font-weight: 800; color: #bbb; margin-top: 2px; transition: color 0.3s; }
       .total-val.active { color: #333; }
-      
+
       .legend { display: flex; gap: 20px; margin-top: 25px; }
       .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: #999; transition: color 0.3s; }
       .legend-item.active { color: #333; }
@@ -82,16 +93,22 @@ export const prerender = true;
     <div class="dashboard">
       <div class="card">
         <h1>Metalz-Calc</h1>
-        
+
         <div class="badge-container">
           <div class="badge">
             <span id="dateText">Connecting...</span>
-            <span id="nextUpdateText" class="badge-sub">Checking Live Prices</span>
+            <span id="nextUpdateText" class="badge-sub">Checking spot prices</span>
           </div>
         </div>
 
+        <div id="unavailable" class="unavailable">
+          Prices unavailable right now — no made-up numbers here.<br/>
+          Check spot at <a href="https://www.kitco.com/price" target="_blank" rel="noopener">Kitco</a>, or try again in a bit.<br/>
+          <button id="retryBtn" class="retry-btn" type="button">Retry</button>
+        </div>
+
         <div class="calc-wrapper">
-          
+
           <div class="inputs-col">
             <div class="price-grid">
               <div class="price-item">
@@ -105,118 +122,212 @@ export const prerender = true;
             </div>
 
             <div class="input-group">
-              <div class="group-label"><div class="dot" style="background:var(--gold)"></div> Gold Holdings</div>
+              <div class="group-label"><div class="dot" style="background:var(--gold)"></div> Gold <span class="got-it">ounces · got it (optional)</span></div>
               <div class="input-row">
-                <input type="number" step="0.01" id="goldOz" placeholder="Ounces" />
-                <input type="number" id="goldYear" placeholder="Year Bought" min="1995" max="2026" />
+                <input type="number" step="0.01" min="0" id="goldOz" placeholder="Ounces" />
+                <select id="goldQuarter" aria-label="Gold quarter got it">
+                  <option value="">Qtr</option>
+                  <option value="1">Q1</option>
+                  <option value="2">Q2</option>
+                  <option value="3">Q3</option>
+                  <option value="4">Q4</option>
+                </select>
+                <input type="number" id="goldYear" placeholder="Year" min="1995" max="2026" />
               </div>
               <div id="goldRes" class="res-box"></div>
             </div>
 
             <div class="input-group">
-              <div class="group-label"><div class="dot" style="background:var(--silver)"></div> Silver Holdings</div>
+              <div class="group-label"><div class="dot" style="background:var(--silver)"></div> Silver <span class="got-it">ounces · got it (optional)</span></div>
               <div class="input-row">
-                <input type="number" step="0.01" id="silverOz" placeholder="Ounces" />
-                <input type="number" id="silverYear" placeholder="Year Bought" min="1995" max="2026" />
+                <input type="number" step="0.01" min="0" id="silverOz" placeholder="Ounces" />
+                <select id="silverQuarter" aria-label="Silver quarter got it">
+                  <option value="">Qtr</option>
+                  <option value="1">Q1</option>
+                  <option value="2">Q2</option>
+                  <option value="3">Q3</option>
+                  <option value="4">Q4</option>
+                </select>
+                <input type="number" id="silverYear" placeholder="Year" min="1995" max="2026" />
               </div>
               <div id="silverRes" class="res-box"></div>
             </div>
 
-            <button id="calcBtn">Calculate Value</button>
+            <button id="calcBtn" disabled>Calculate Value</button>
           </div>
 
           <div class="chart-col">
             <div class="donut-chart" id="donut">
               <div class="donut-hole">
-                <span class="total-lbl">Total Net Worth</span>
+                <span class="total-lbl">Total Value</span>
                 <span class="total-val" id="totalVal">---</span>
               </div>
             </div>
             <div class="legend">
               <div class="legend-item" id="lgItem">
-                <div class="dot" style="background:var(--gold)"></div> 
+                <div class="dot" style="background:var(--gold)"></div>
                 Gold <span id="goldPct" class="legend-val">--%</span>
               </div>
               <div class="legend-item" id="lsItem">
-                <div class="dot" style="background:var(--silver)"></div> 
+                <div class="dot" style="background:var(--silver)"></div>
                 Silver <span id="silverPct" class="legend-val">--%</span>
               </div>
             </div>
           </div>
 
-        </div> </div>
+        </div>
+      </div>
 
       <div class="footer-section">
-        Source: CoinGecko (Client-Side).<br/>
-        <strong>EDUCATIONAL USE ONLY.</strong> Not financial advice.<br>Copyright 2026 Metalz-Calc
+        Spot today via CoinGecko (PAX Gold / Kinesis Silver, 1 oz backed tokens — close to the news number).<br/>
+        Quarterly spot history: World Bank Pink Sheet monthly averages, averaged by quarter.<br/>
+        <strong>EDUCATIONAL USE ONLY.</strong> Not financial advice.<br/>Copyright 2026 Metalz-Calc
       </div>
     </div>
 
     <script>
-      const API_GOLD = "https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=1";
-      const API_SILVER = "https://api.coingecko.com/api/v3/coins/kinesis-silver/market_chart?vs_currency=usd&days=1";
+      // Current spot: one real CoinGecko call, fresh on load and on Calculate.
+      // No fallback numbers — if the call fails, prices are unavailable.
+      const API_URL = "https://api.coingecko.com/api/v3/simple/price?ids=pax-gold,kinesis-silver&vs_currencies=usd&include_last_updated_at=true";
+
+      // Quarterly average spot, USD/troy oz: [gold, silver] per quarter.
+      // Source: World Bank Commodity Price Data (The Pink Sheet), monthly
+      // average prices (gold: spot average of daily rates from Jun 2025,
+      // London afternoon fixing before; silver: London afternoon fixing),
+      // averaged over each quarter. Retrieved Dec 16, 2026; monthly data
+      // through Nov 2026, so the last complete quarter is 2026 Q3.
+      // Add four rows a year to keep it current.
+      const QUARTERS = {
+        "1995Q1": [379, 4.70], "1995Q2": [388, 5.50], "1995Q3": [384, 5.33], "1995Q4": [385, 5.30],
+        "1996Q1": [400, 5.57], "1996Q2": [390, 5.33], "1996Q3": [384, 5.07], "1996Q4": [376, 4.83],
+        "1997Q1": [351, 5.03], "1997Q2": [343, 4.77], "1997Q3": [324, 4.53], "1997Q4": [307, 5.30],
+        "1998Q1": [294, 6.30], "1998Q2": [300, 5.73], "1998Q3": [289, 5.23], "1998Q4": [294, 4.97],
+        "1999Q1": [287, 5.27], "1999Q2": [273, 5.13], "1999Q3": [259, 5.23], "1999Q4": [296, 5.27],
+        "2000Q1": [290, 5.17], "2000Q2": [280, 5.03], "2000Q3": [277, 4.93], "2000Q4": [269, 4.70],
+        "2001Q1": [263, 4.57], "2001Q2": [267, 4.40], "2001Q3": [274, 4.30], "2001Q4": [278, 4.30],
+        "2002Q1": [291, 4.47], "2002Q2": [313, 4.73], "2002Q3": [314, 4.67], "2002Q4": [323, 4.50],
+        "2003Q1": [352, 4.67], "2003Q2": [347, 4.57], "2003Q3": [363, 5.00], "2003Q4": [392, 5.27],
+        "2004Q1": [409, 6.63], "2004Q2": [393, 6.30], "2004Q3": [401, 6.47], "2004Q4": [434, 7.23],
+        "2005Q1": [427, 6.93], "2005Q2": [427, 7.13], "2005Q3": [439, 7.07], "2005Q4": [486, 8.07],
+        "2006Q1": [554, 9.67], "2006Q2": [627, 12.27], "2006Q3": [622, 11.70], "2006Q4": [615, 12.60],
+        "2007Q1": [650, 13.30], "2007Q2": [667, 13.30], "2007Q3": [681, 12.67], "2007Q4": [788, 14.23],
+        "2008Q1": [927, 17.60], "2008Q2": [896, 17.20], "2008Q3": [870, 15.00], "2008Q4": [795, 10.20],
+        "2009Q1": [909, 12.60], "2009Q2": [922, 13.73], "2009Q3": [960, 14.73], "2009Q4": [1102, 17.53],
+        "2010Q1": [1109, 16.90], "2010Q2": [1196, 18.33], "2010Q3": [1227, 18.97], "2010Q4": [1368, 26.40],
+        "2011Q1": [1386, 31.70], "2011Q2": [1508, 38.60], "2011Q3": [1701, 38.80], "2011Q4": [1682, 31.80],
+        "2012Q1": [1692, 32.60], "2012Q2": [1612, 29.40], "2012Q3": [1656, 29.93], "2012Q4": [1718, 32.63],
+        "2013Q1": [1631, 30.07], "2013Q2": [1415, 23.17], "2013Q3": [1329, 21.40], "2013Q4": [1272, 20.80],
+        "2014Q1": [1293, 20.47], "2014Q2": [1289, 19.63], "2014Q3": [1281, 19.67], "2014Q4": [1199, 16.50],
+        "2015Q1": [1219, 16.73], "2015Q2": [1193, 16.40], "2015Q3": [1124, 14.93], "2015Q4": [1107, 14.80],
+        "2016Q1": [1181, 14.93], "2016Q2": [1260, 16.87], "2016Q3": [1335, 19.67], "2016Q4": [1221, 17.17],
+        "2017Q1": [1219, 17.47], "2017Q2": [1258, 17.20], "2017Q3": [1278, 16.87], "2017Q4": [1275, 16.70],
+        "2018Q1": [1329, 16.73], "2018Q2": [1307, 16.53], "2018Q3": [1213, 15.00], "2018Q4": [1229, 14.60],
+        "2019Q1": [1304, 15.57], "2019Q2": [1310, 14.93], "2019Q3": [1475, 17.07], "2019Q4": [1482, 17.30],
+        "2020Q1": [1583, 16.93], "2020Q2": [1710, 16.37], "2020Q3": [1913, 24.43], "2020Q4": [1875, 24.43],
+        "2021Q1": [1798, 26.27], "2021Q2": [1815, 26.73], "2021Q3": [1789, 24.30], "2021Q4": [1796, 23.37],
+        "2022Q1": [1873, 24.00], "2022Q2": [1874, 22.67], "2022Q3": [1726, 19.23], "2022Q4": [1729, 21.23],
+        "2023Q1": [1889, 22.53], "2023Q2": [1978, 24.23], "2023Q3": [1929, 23.60], "2023Q4": [1975, 23.27],
+        "2024Q1": [2072, 23.37], "2024Q2": [2336, 28.83], "2024Q3": [2480, 29.47], "2024Q4": [2663, 31.43],
+        "2025Q1": [2863, 31.93], "2025Q2": [3293, 33.67], "2025Q3": [3459, 39.57], "2025Q4": [4151, 54.03],
+        "2026Q1": [4876, 83.97], "2026Q2": [4512, 73.53], "2026Q3": [4268, 62.93],
+      };
+      const LAST_QUARTER = "2026Q3";
 
       let currentGold = 0;
       let currentSilver = 0;
+      let pricesLive = false;
 
-      // 1. Fetch
-      async function fetchData() {
+      async function fetchPrices() {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error("CoinGecko " + res.status);
+        const data = await res.json();
+        const g = data["pax-gold"]?.usd;
+        const s = data["kinesis-silver"]?.usd;
+        if (!(g > 0) || !(s > 0)) throw new Error("Bad price data");
+        currentGold = g;
+        currentSilver = s;
+        const updated = Math.max(
+          data["pax-gold"]?.last_updated_at || 0,
+          data["kinesis-silver"]?.last_updated_at || 0
+        );
+        updateUI(updated ? new Date(updated * 1000) : new Date());
+      }
+
+      function updateUI(when) {
+        pricesLive = true;
+        document.getElementById('goldVal').innerText = '$' + currentGold.toLocaleString(undefined, {maximumFractionDigits:0});
+        document.getElementById('silverVal').innerText = '$' + currentSilver.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+        document.querySelectorAll('.loading').forEach(el => el.classList.remove('loading'));
+        document.getElementById('dateText').innerText = `Spot: ${when.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+        document.getElementById('nextUpdateText').innerText = when.toLocaleDateString();
+        document.getElementById('unavailable').classList.remove('visible');
+        document.getElementById('calcBtn').disabled = false;
+      }
+
+      function showUnavailable() {
+        pricesLive = false;
+        currentGold = 0;
+        currentSilver = 0;
+        document.getElementById('goldVal').innerText = '—';
+        document.getElementById('silverVal').innerText = '—';
+        document.querySelectorAll('.loading').forEach(el => el.classList.remove('loading'));
+        document.getElementById('dateText').innerText = "Prices unavailable";
+        document.getElementById('nextUpdateText').innerText = "CoinGecko didn't answer";
+        document.getElementById('unavailable').classList.add('visible');
+        document.getElementById('calcBtn').disabled = true;
+        // Clear any earlier result so nothing stale is presented as current.
+        ['goldRes', 'silverRes'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.remove('visible');
+          el.innerHTML = '';
+        });
+        updateChart(0, 0);
+      }
+
+      async function loadPrices() {
         try {
-          const [gRes, sRes] = await Promise.all([fetch(API_GOLD), fetch(API_SILVER)]);
-          if (!gRes.ok || !sRes.ok) throw new Error("Limit");
-          const gData = await gRes.json();
-          const sData = await sRes.json();
-          currentGold = gData.prices[gData.prices.length - 1][1];
-          currentSilver = sData.prices[sData.prices.length - 1][1];
-          updateUI(currentGold, currentSilver);
+          await fetchPrices();
         } catch (e) {
           console.error(e);
-          document.getElementById('dateText').innerText = "Offline Mode";
-          currentGold = 5000; currentSilver = 100;
-          updateUI(currentGold, currentSilver);
+          showUnavailable();
         }
       }
 
-      function updateUI(g, s) {
-        document.getElementById('goldVal').innerText = '$' + g.toLocaleString(undefined, {maximumFractionDigits:0});
-        document.getElementById('silverVal').innerText = '$' + s.toLocaleString(undefined, {maximumFractionDigits:2});
-        document.querySelectorAll('.loading').forEach(el => el.classList.remove('loading'));
-        
-        const now = new Date();
-        document.getElementById('dateText').innerText = `Live: ${now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
-        document.getElementById('nextUpdateText').innerText = now.toLocaleDateString();
-      }
+      document.getElementById('retryBtn').addEventListener('click', loadPrices);
 
-      // 2. Calculator Logic
-      document.getElementById('calcBtn').addEventListener('click', () => {
-        const gTotal = runCalc('gold', currentGold);
-        const sTotal = runCalc('silver', currentSilver);
-        
-        // Always update chart, even if 0 (to show empty state)
+      document.getElementById('calcBtn').addEventListener('click', async () => {
+        // Fresh call at the moment you ask; no calculating on stale prices.
+        try {
+          await fetchPrices();
+        } catch (e) {
+          console.error(e);
+          showUnavailable();
+          return;
+        }
+        const gTotal = runCalc('gold', currentGold, 0);
+        const sTotal = runCalc('silver', currentSilver, 1);
         updateChart(gTotal, sTotal);
       });
 
       function updateChart(gVal, sVal) {
         const total = gVal + sVal;
         const totalEl = document.getElementById('totalVal');
-        
+
         if (total > 0) {
-          // ACTIVE STATE
           totalEl.innerText = '$' + total.toLocaleString(undefined, {maximumFractionDigits:0});
           totalEl.classList.add('active');
           document.getElementById('lgItem').classList.add('active');
           document.getElementById('lsItem').classList.add('active');
 
           const gPct = (gVal / total) * 100;
-          
+
           document.getElementById('goldPct').innerText = Math.round(gPct) + '%';
           document.getElementById('silverPct').innerText = Math.round(100 - gPct) + '%';
 
           const donut = document.getElementById('donut');
           donut.style.background = `conic-gradient(var(--gold) 0% ${gPct}%, var(--silver) ${gPct}% 100%)`;
         } else {
-          // EMPTY STATE (Reset)
-          totalEl.innerText = '$0';
+          totalEl.innerText = pricesLive ? '$0' : '---';
           totalEl.classList.remove('active');
           document.getElementById('lgItem').classList.remove('active');
           document.getElementById('lsItem').classList.remove('active');
@@ -226,57 +337,50 @@ export const prerender = true;
         }
       }
 
-      const historyDB = {
-        1995: { gold: 384, silver: 5.20 }, 1996: { gold: 387, silver: 5.19 },
-        1997: { gold: 331, silver: 4.89 }, 1998: { gold: 294, silver: 5.54 },
-        1999: { gold: 278, silver: 5.22 }, 2000: { gold: 279, silver: 4.95 },
-        2001: { gold: 271, silver: 4.37 }, 2002: { gold: 310, silver: 4.60 },
-        2003: { gold: 363, silver: 4.85 }, 2004: { gold: 409, silver: 6.66 },
-        2005: { gold: 444, silver: 7.31 }, 2006: { gold: 603, silver: 11.55 },
-        2007: { gold: 695, silver: 13.38 }, 2008: { gold: 871, silver: 14.99 },
-        2009: { gold: 972, silver: 14.67 }, 2010: { gold: 1224, silver: 20.19 }, 
-        2011: { gold: 1571, silver: 35.12 }, 2012: { gold: 1668, silver: 31.15 }, 
-        2013: { gold: 1411, silver: 23.79 }, 2014: { gold: 1266, silver: 19.08 }, 
-        2015: { gold: 1160, silver: 15.68 }, 2016: { gold: 1250, silver: 17.14 }, 
-        2017: { gold: 1257, silver: 17.04 }, 2018: { gold: 1268, silver: 15.71 }, 
-        2019: { gold: 1392, silver: 16.21 }, 2020: { gold: 1769, silver: 20.55 }, 
-        2021: { gold: 1798, silver: 25.14 }, 2022: { gold: 1801, silver: 21.76 }, 
-        2023: { gold: 1940, silver: 23.35 }, 2024: { gold: 2350, silver: 28.50 }, 
-        2025: { gold: 2650, silver: 32.00 }, 2026: { gold: 0, silver: 0 }
-      };
+      function fmtThen(type, price) {
+        return type === 'gold'
+          ? '$' + price.toLocaleString(undefined, {maximumFractionDigits:0})
+          : '$' + price.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+      }
 
-      function runCalc(type, price) {
-        const ozEl = document.getElementById(type+'Oz');
-        const yearEl = document.getElementById(type+'Year');
+      function runCalc(type, price, idx) {
+        const oz = parseFloat(document.getElementById(type+'Oz').value);
+        const quarter = document.getElementById(type+'Quarter').value;
+        const year = parseInt(document.getElementById(type+'Year').value, 10);
         const resEl = document.getElementById(type+'Res');
-        const oz = parseFloat(ozEl.value);
-        
-        if (!oz) { 
-          resEl.classList.remove('visible'); 
-          return 0; 
+
+        if (!(oz > 0)) {
+          resEl.classList.remove('visible');
+          resEl.innerHTML = '';
+          return 0;
         }
 
         const total = oz * price;
-        const totalStr = total.toLocaleString(undefined, {minimumFractionDigits: 2});
-        
-        let html = `<div>Value: <strong>$${totalStr}</strong></div>`;
+        let html = `<div>Value today: <strong>$${total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></div>`;
 
-        const year = yearEl.value;
-        if (year && historyDB[year]) {
-          const buyPrice = historyDB[year][type] || price;
-          const cost = oz * buyPrice;
-          const diff = total - cost;
-          const isUp = diff >= 0;
-          const pct = ((diff / cost) * 100).toFixed(1);
-          html += `<div style="font-size:0.85em;color:#666;margin-top:5px">History: Bought ${year}</div>`;
-          html += `<div style="margin-top:2px;font-weight:600;">${isUp?'Profit':'Loss'}: <span class="${isUp?'up':'down'}">${isUp?'+':'-'}$${Math.abs(diff).toLocaleString(undefined,{minimumFractionDigits:2})} (${pct}%)</span></div>`;
+        if (quarter && year) {
+          const key = `${year}Q${quarter}`;
+          const row = QUARTERS[key];
+          if (row) {
+            const then = row[idx];
+            const gain = oz * (price - then);
+            const pct = ((price - then) / then) * 100;
+            const isUp = gain >= 0;
+            html += `<div style="margin-top:5px">Since ${year} Q${quarter} (spot ~${fmtThen(type, then)}/oz): ` +
+              `<span class="${isUp?'up':'down'}">${isUp?'+':'-'}$${Math.abs(gain).toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})} (${isUp?'+':''}${pct.toFixed(1)}%)</span></div>`;
+          } else if (key > LAST_QUARTER) {
+            html += `<div style="margin-top:5px;color:#666">That quarter isn't finished yet — gain shows once it's in the table (through ${LAST_QUARTER.replace('Q', ' Q')}).</div>`;
+          } else {
+            html += `<div style="margin-top:5px;color:#666">Quarterly table starts 1995 Q1 — no gain line before that.</div>`;
+          }
         }
+
         resEl.innerHTML = html;
         resEl.classList.add('visible');
         return total;
       }
 
-      fetchData();
+      loadPrices();
     </script>
   </body>
 </html>
