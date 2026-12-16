@@ -71,7 +71,8 @@
     .since { margin: 24px 0 0 30px; font-size: 0.92em; line-height: 2.1; }
     .since .row { display: grid; grid-template-columns: 74px 64px 84px 1fr; align-items: center; min-height: 38px; }
     .since h2 { font-size: 0.8em; letter-spacing: 0.14em; color: #2f5d50; margin: 0; font-weight: bold; }
-    .gain-result { line-height: 1.5; font-size: 0.95em; }
+    .gain-result { text-align: right; white-space: nowrap; }
+    .gain-notes { text-align: center; color: #7a7263; font-size: 0.8em; line-height: 1.6; margin-top: 8px; }
     .gain-result .note, .note { color: #7a7263; font-size: 0.85em; }
     .up { color: #2e7d32; font-weight: bold; }
     .down { color: #b23a2e; font-weight: bold; }
@@ -107,8 +108,7 @@
       input.oz { width: 42px; }
       .split { margin: 8px 0 0 24px; }
       .since { margin: 14px 0 0 24px; line-height: 1.9; }
-      .since .row { grid-template-columns: 58px 56px 70px 1fr; }
-      .gain-result { grid-column: 1 / -1; }
+      .since .row { grid-template-columns: 52px 48px 62px 1fr; }
       footer { margin-top: 16px; padding-top: 8px; }
       footer .sources { font-size: 0.64em; }
       footer .signature { font-size: 1.4em; }
@@ -183,6 +183,7 @@
         <span class="gain-result" id="silver-gain"></span>
       </div>
       <button class="reckon" id="reckon-btn" type="button" disabled>Reckon gain</button>
+      <div class="gain-notes" id="gain-notes"></div>
     </div>
 
     <footer>
@@ -240,6 +241,7 @@
       };
     const LAST_QUARTER = "2026Q3";
 
+    let gainNotes = [];
     const COINGECKO = "https://api.coingecko.com/api/v3/simple/price?ids=pax-gold,kinesis-silver&vs_currencies=usd&include_last_updated_at=true";
     let prices = null; // { gold, silver } or null when unavailable
 
@@ -310,6 +312,7 @@
         $("reckon-btn").disabled = true;
         $("gold-gain").innerHTML = "";
         $("silver-gain").innerHTML = "";
+        $("gain-notes").innerHTML = "";
       }
       updateTally();
       return prices !== null;
@@ -324,12 +327,13 @@
       const price = prices[type];
 
       function gainLine(then, note) {
-        // Just the numbers: the blanks above already say when.
+        // Just the numbers, trimmed, right-aligned on the same line.
+        // Notes go tidy under the button, not on the line.
         const gain = oz * (price - then);
         const pct = ((price - then) / then) * 100;
         const isUp = gain >= 0;
-        return `\u2014 <span class="${isUp ? "up" : "down"}">${isUp ? "+" : "-"}${money(Math.abs(gain))} (${isUp ? "+" : ""}${pct.toFixed(1)}%)</span>` +
-          (note ? ` <span class="note">${note}</span>` : "");
+        if (note) gainNotes.push(note);
+        return `<span class="${isUp ? "up" : "down"}">${isUp ? "+" : "-"}${money0(Math.abs(gain))} ${isUp ? "+" : "-"}${Math.abs(Math.round(pct))}%</span>`;
       }
 
       if (quarter && year) {
@@ -338,9 +342,9 @@
         if (row) {
           out.innerHTML = gainLine(row[idx]);
         } else if (key > LAST_QUARTER) {
-          out.innerHTML = `<span class="note">\u2014 that quarter isn't finished yet; gain shows once it's in the table (through ${LAST_QUARTER.replace("Q", " Q")}).</span>`;
+          out.innerHTML = ""; gainNotes.push("that quarter isn't finished yet; gain shows once it's in the table (through ${LAST_QUARTER.replace("Q", " Q")}).");
         } else {
-          out.innerHTML = `<span class="note">\u2014 table starts 1995 Q1; no gain line before that.</span>`;
+          out.innerHTML = ""; gainNotes.push("table starts 1995 Q1; no gain line before that.");
         }
       } else if (year && !quarter) {
         // No quarter picked: mid-year spot (Q2/Q3 average) stands in,
@@ -351,12 +355,12 @@
           out.innerHTML = gainLine((q2[idx] + q3[idx]) / 2,
             `mid-${year} spot. Pick quarter for closer estimate.`);
         } else if (year > 2026) {
-          out.innerHTML = `<span class="note">\u2014 that year hasn't happened yet.</span>`;
+          out.innerHTML = ""; gainNotes.push("that year hasn't happened yet.");
         } else {
-          out.innerHTML = `<span class="note">\u2014 table starts 1995 Q1; no gain line before that.</span>`;
+          out.innerHTML = ""; gainNotes.push("table starts 1995 Q1; no gain line before that.");
         }
       } else if (quarter && !year) {
-        out.innerHTML = `<span class="note">\u2014 add the year too.</span>`;
+        out.innerHTML = ""; gainNotes.push("add the year too.");
       } else {
         out.innerHTML = "";
       }
@@ -366,11 +370,13 @@
       const btn = $("reckon-btn");
       btn.disabled = true;
       btn.textContent = "Fetching spot\u2026";
+      gainNotes = [];
       const ok = await fetchPrices();
       if (ok) {
         gainFor("gold", 0);
         gainFor("silver", 1);
       }
+      $("gain-notes").innerHTML = gainNotes.join("<br>");
       btn.textContent = "Reckon gain";
       btn.disabled = !ok;
     }
