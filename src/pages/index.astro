@@ -1,7 +1,7 @@
 ---
-// Scrooge's Ledger (formerly Metalz-Calc) — a home tally for gold and
-// silver at spot. Dickens, not Disney: dry, plain, and not too dark.
-// Scrooge repents, after all.
+// Ledger — gold and silver tallied at spot, kept like an account book.
+// Formerly Metalz-Calc, briefly Scrooge's Ledger; the proprietor signs
+// at the bottom now. Dickens, dry, not too dark: he repents.
 //
 // Current spot: one real CoinGecko call on load, fresh call on reckon.
 // If the call fails, prices are unavailable — no invented numbers.
@@ -14,7 +14,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Scrooge's Ledger</title>
+  <title>Ledger</title>
   <meta name="description" content="Gold and silver, tallied at spot. A plain home ledger: what your ounces are worth today, and what they have gained since you got them.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -23,70 +23,92 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Scrooge">
+  <meta name="apple-mobile-web-app-title" content="Ledger">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f7f3e8; color: #33302a; margin: 0; padding: 20px; }
+    body {
+      font-family: "Courier New", Courier, monospace;
+      color: #2e2c26; margin: 0; padding: 24px 20px 18px;
+      /* Parchment, barely: warm paper with a faint dot grain. */
+      background-color: #f8f4e7;
+      background-image:
+        radial-gradient(rgba(138, 109, 47, 0.055) 1px, transparent 1.4px),
+        radial-gradient(rgba(47, 93, 80, 0.04) 1px, transparent 1.4px),
+        linear-gradient(#faf6ea, #f5efdd);
+      background-size: 22px 22px, 34px 34px, 100% 100%;
+      background-position: 0 0, 9px 13px, 0 0;
+    }
     .container { max-width: 560px; margin: 0 auto; }
-    h1 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; text-align: center; color: #2f5d50; margin: 10px 0 2px; font-size: 2em; }
-    .tagline { text-align: center; color: #7a7263; margin: 0 0 18px; font-size: 0.95em; }
-    .rule { border: none; border-top: 2px solid #b08d3e; width: 120px; margin: 0 auto 18px; }
-    .badge { display: block; width: fit-content; margin: 0 auto; background: #2f5d50; color: #f7f3e8; padding: 6px 16px; border-radius: 20px; font-size: 0.9em; text-align: center; }
-    .badge .sub { display: block; font-size: 0.8em; opacity: 0.85; }
-    .prices { display: flex; justify-content: center; gap: 48px; text-align: center; margin: 18px 0 4px; }
-    .price .label { font-size: 0.8em; letter-spacing: 0.12em; color: #7a7263; text-transform: uppercase; }
-    .price .amount { font-family: Georgia, serif; font-size: 1.9em; color: #2f5d50; }
-    .price .per { font-size: 0.8em; color: #7a7263; }
-    .card { background: #fffdf6; border: 1px solid #e3dcc8; border-radius: 10px; padding: 18px; margin: 16px 0; box-shadow: 0 1px 3px rgba(80,70,40,0.08); }
-    .card h2 { font-family: Georgia, serif; font-weight: normal; color: #2f5d50; margin: 0 0 4px; font-size: 1.25em; }
-    .card .hint { color: #7a7263; font-size: 0.88em; margin: 0 0 14px; }
-    .tally-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
-    .tally-row .metal { width: 58px; font-variant: small-caps; letter-spacing: 0.06em; }
-    .tally-row input { flex: 1; min-width: 0; padding: 10px; font-size: 1.05em; border: 1px solid #cfc6ab; border-radius: 6px; background: #fff; }
-    .tally-row .unit { color: #7a7263; }
-    .tally-row .value { width: 118px; text-align: right; font-family: Georgia, serif; font-size: 1.15em; }
-    .total-row { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid #b08d3e; margin-top: 14px; padding-top: 12px; }
-    .total-row .label { font-variant: small-caps; letter-spacing: 0.08em; color: #2f5d50; }
-    .total-row .amount { font-family: Georgia, serif; font-size: 1.8em; color: #2f5d50; }
-    .donut-wrap { display: flex; align-items: center; gap: 18px; margin-top: 14px; }
-    .donut { width: 96px; height: 96px; border-radius: 50%; background: conic-gradient(#e3dcc8 0% 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .donut-hole { width: 60px; height: 60px; border-radius: 50%; background: #fffdf6; display: flex; align-items: center; justify-content: center; font-size: 0.72em; color: #7a7263; text-align: center; }
-    .legend { font-size: 0.92em; color: #55503f; line-height: 1.7; }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
-    .gain-row { margin: 14px 0; }
-    .gain-row .metal { font-variant: small-caps; letter-spacing: 0.06em; display: block; margin-bottom: 6px; }
-    .gain-inputs { display: flex; gap: 10px; }
-    .gain-inputs select, .gain-inputs input { flex: 1; min-width: 0; padding: 10px; font-size: 1em; border: 1px solid #cfc6ab; border-radius: 6px; background: #fff; }
-    .gain-result { margin-top: 8px; font-size: 0.97em; line-height: 1.5; }
-    .gain-result .note { font-size: 0.86em; color: #7a7263; }
+    h1 { text-align: center; font-size: 2.1em; letter-spacing: 0.28em; padding-left: 0.28em; color: #2f5d50; margin: 6px 0 4px; }
+    .tagline { text-align: center; color: #7a7263; font-size: 0.85em; margin: 0; }
+    .stamp-wrap { text-align: center; margin: 20px 0 4px; }
+    .stamp { display: inline-block; border: 1.5px solid #2f5d50; color: #2f5d50; padding: 4px 14px 5px; font-size: 0.8em; letter-spacing: 0.14em; text-transform: uppercase; }
+    .prices { display: flex; justify-content: center; gap: 56px; text-align: center; margin: 14px 0 10px; }
+    .price .label { font-size: 0.72em; letter-spacing: 0.2em; color: #7a7263; }
+    .price .amount { font-size: 1.8em; font-weight: bold; color: #2f5d50; }
+    .top-rule { border-top: 2.5px solid #8a6d2f; }
+    /* The account book: ruled lines, red margin rule. */
+    .book {
+      position: relative; padding: 2px 2px 0 30px;
+      background: repeating-linear-gradient(transparent 0 37px, rgba(120, 150, 115, 0.35) 37px 38px);
+    }
+    .book::before { content: ""; position: absolute; left: 16px; top: 0; bottom: 0; border-left: 1.5px solid rgba(192, 133, 122, 0.8); }
+    .entry { display: flex; justify-content: space-between; align-items: baseline; height: 38px; font-size: 0.98em; }
+    .entry .value { white-space: nowrap; }
+    .entry .pct { color: #7a7263; font-size: 0.8em; }
+    .entry.total { height: 44px; }
+    .entry.total .label { letter-spacing: 0.1em; color: #2f5d50; }
+    .entry.total .amount { font-size: 1.55em; font-weight: bold; color: #2f5d50; border-bottom: 4px double #8a6d2f; padding-bottom: 1px; }
+    input.blank, select.blank {
+      font: inherit; color: inherit; background: transparent; border: none;
+      border-bottom: 1px solid #8a8271; border-radius: 0; padding: 0 4px;
+      text-align: center; -moz-appearance: textfield; appearance: textfield;
+    }
+    input.blank::-webkit-outer-spin-button, input.blank::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input.oz { width: 64px; }
+    input.year { width: 72px; }
+    select.blank { width: 58px; }
+    .split { margin: 14px 0 0 30px; }
+    .split-bar { display: flex; height: 7px; border: 1px solid #8a8271; }
+    .split-bar .g { background: #c9a227; width: 50%; }
+    .split-bar .s { background: #b9bec4; flex: 1; }
+    .split-labels { display: flex; justify-content: space-between; font-size: 0.72em; color: #7a7263; margin-top: 3px; }
+    .since { margin: 24px 0 0 30px; font-size: 0.92em; line-height: 2.1; }
+    .since h2 { font-size: 0.8em; letter-spacing: 0.14em; color: #2f5d50; margin: 0; font-weight: bold; }
+    .gain-result { line-height: 1.5; font-size: 0.95em; }
+    .gain-result .note, .note { color: #7a7263; font-size: 0.85em; }
     .up { color: #2e7d32; font-weight: bold; }
     .down { color: #b23a2e; font-weight: bold; }
-    button { width: 100%; padding: 13px; font-size: 1.05em; font-family: Georgia, serif; background: #2f5d50; color: #f7f3e8; border: none; border-radius: 8px; cursor: pointer; margin-top: 8px; }
-    button:disabled { background: #a9b3ac; cursor: default; }
-    .unavailable { display: none; background: #fdf3e3; border: 1px solid #e0c48f; border-radius: 10px; padding: 16px 18px; margin: 16px 0; text-align: center; }
+    button.reckon {
+      font: inherit; font-size: 0.85em; letter-spacing: 0.1em; text-transform: uppercase;
+      background: transparent; color: #2f5d50; border: 1.5px solid #2f5d50;
+      padding: 7px 20px; cursor: pointer; margin-top: 8px;
+    }
+    button.reckon:disabled { color: #a9b3ac; border-color: #a9b3ac; cursor: default; }
+    .unavailable { display: none; border: 1.5px solid #c0857a; padding: 14px 16px; margin: 18px 0 0 30px; font-size: 0.9em; line-height: 1.6; }
     .unavailable a { color: #2f5d50; }
-    .unavailable button { width: auto; padding: 9px 26px; margin-top: 10px; }
-    footer { text-align: center; color: #8a8271; font-size: 0.82em; line-height: 1.6; margin: 22px 0 8px; }
-    footer a { color: #2f5d50; }
+    footer { margin-top: 30px; border-top: 1px solid #d8cfb4; padding-top: 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    footer .sources { font-size: 0.72em; color: #8a8271; line-height: 1.7; }
+    footer .sign { text-align: right; }
+    footer .bah { font-size: 0.82em; color: #55503f; }
+    footer .signature { font-family: "Brush Script MT", "Segoe Script", cursive; font-size: 1.7em; color: #2f5d50; line-height: 1.15; margin-top: 2px; }
+    footer .proprietor { border-top: 1px solid #8a8271; font-size: 0.66em; color: #7a7263; padding-top: 3px; letter-spacing: 0.08em; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Scrooge's Ledger</h1>
-    <p class="tagline">Gold and silver, tallied at spot.</p>
-    <hr class="rule">
+    <h1>LEDGER</h1>
+    <p class="tagline">gold &amp; silver, at spot</p>
 
-    <div class="badge" id="spot-badge">Fetching spot&hellip;</div>
+    <div class="stamp-wrap"><span class="stamp" id="spot-badge">Fetching spot&hellip;</span></div>
 
     <div class="prices">
       <div class="price">
-        <div class="label">Gold</div>
+        <div class="label">GOLD</div>
         <div class="amount" id="gold-price">&mdash;</div>
-        <div class="per">per ounce</div>
       </div>
       <div class="price">
-        <div class="label">Silver</div>
+        <div class="label">SILVER</div>
         <div class="amount" id="silver-price">&mdash;</div>
-        <div class="per">per ounce</div>
       </div>
     </div>
 
@@ -94,74 +116,60 @@
       <strong>Prices unavailable.</strong> CoinGecko didn't answer, and this
       ledger does not invent numbers. For live spot, see
       <a href="https://www.kitco.com/price" target="_blank" rel="noopener">Kitco</a>.
-      <br><button id="retry-btn" type="button">Try again</button>
+      <br><button class="reckon" id="retry-btn" type="button">Try again</button>
     </div>
 
-    <div class="card">
-      <h2>Quick tally</h2>
-      <p class="hint">What you have today. No dates required; the total keeps itself.</p>
-      <div class="tally-row">
-        <span class="metal">Gold</span>
-        <input type="number" id="gold-oz" min="0" step="any" inputmode="decimal" placeholder="0">
-        <span class="unit">oz</span>
-        <span class="value" id="gold-value">&mdash;</span>
+    <div class="top-rule"></div>
+    <div class="book">
+      <div class="entry">
+        <span>Gold&nbsp;&nbsp;<input class="blank oz" type="number" id="gold-oz" min="0" step="any" inputmode="decimal" placeholder="0"> oz</span>
+        <span class="value"><span id="gold-value">&mdash;</span> <span class="pct" id="gold-pct"></span></span>
       </div>
-      <div class="tally-row">
-        <span class="metal">Silver</span>
-        <input type="number" id="silver-oz" min="0" step="any" inputmode="decimal" placeholder="0">
-        <span class="unit">oz</span>
-        <span class="value" id="silver-value">&mdash;</span>
+      <div class="entry">
+        <span>Silver <input class="blank oz" type="number" id="silver-oz" min="0" step="any" inputmode="decimal" placeholder="0"> oz</span>
+        <span class="value"><span id="silver-value">&mdash;</span> <span class="pct" id="silver-pct"></span></span>
       </div>
-      <div class="total-row">
-        <span class="label">In the bin</span>
+      <div class="entry total">
+        <span class="label">IN THE BIN</span>
         <span class="amount" id="total-value">&mdash;</span>
       </div>
-      <div class="donut-wrap">
-        <div class="donut" id="donut"><div class="donut-hole">the<br>split</div></div>
-        <div class="legend" id="legend">Enter ounces above and the split appears here.</div>
-      </div>
     </div>
 
-    <div class="card">
-      <h2>Since you got it</h2>
-      <p class="hint">Optional. Uses the ounces above; add when you got them and reckon the gain. Quarter may be left empty &mdash; mid-year spot stands in, and says so.</p>
-      <div class="gain-row">
-        <span class="metal">Gold &middot; got it</span>
-        <div class="gain-inputs">
-          <select id="gold-quarter">
-            <option value="">Qtr</option>
-            <option value="1">Q1</option>
-            <option value="2">Q2</option>
-            <option value="3">Q3</option>
-            <option value="4">Q4</option>
-          </select>
-          <input type="number" id="gold-year" min="1995" max="2026" inputmode="numeric" placeholder="Year">
-        </div>
-        <div class="gain-result" id="gold-gain"></div>
+    <div class="split">
+      <div class="split-bar"><div class="g" id="gold-bar"></div><div class="s"></div></div>
+      <div class="split-labels"><span id="gold-split-label">gold</span><span id="silver-split-label">silver</span></div>
+    </div>
+
+    <div class="since">
+      <h2>SINCE YOU GOT IT</h2>
+      <div>
+        Gold&nbsp;&nbsp;<select class="blank" id="gold-quarter">
+          <option value="">Qtr</option><option value="1">Q1</option><option value="2">Q2</option><option value="3">Q3</option><option value="4">Q4</option>
+        </select>
+        <input class="blank year" type="number" id="gold-year" min="1995" max="2026" inputmode="numeric" placeholder="Year">
+        <span class="gain-result" id="gold-gain"></span>
       </div>
-      <div class="gain-row">
-        <span class="metal">Silver &middot; got it</span>
-        <div class="gain-inputs">
-          <select id="silver-quarter">
-            <option value="">Qtr</option>
-            <option value="1">Q1</option>
-            <option value="2">Q2</option>
-            <option value="3">Q3</option>
-            <option value="4">Q4</option>
-          </select>
-          <input type="number" id="silver-year" min="1995" max="2026" inputmode="numeric" placeholder="Year">
-        </div>
-        <div class="gain-result" id="silver-gain"></div>
+      <div>
+        Silver <select class="blank" id="silver-quarter">
+          <option value="">Qtr</option><option value="1">Q1</option><option value="2">Q2</option><option value="3">Q3</option><option value="4">Q4</option>
+        </select>
+        <input class="blank year" type="number" id="silver-year" min="1995" max="2026" inputmode="numeric" placeholder="Year">
+        <span class="gain-result" id="silver-gain"></span>
       </div>
-      <button id="reckon-btn" type="button" disabled>Reckon gain</button>
+      <button class="reckon" id="reckon-btn" type="button" disabled>Reckon gain</button>
     </div>
 
     <footer>
-      Spot via CoinGecko (PAX Gold / Kinesis Silver, each backed by one ounce;
-      a close stand-in for the spot in the news). Quarterly history from the
-      World Bank Pink Sheet, 1995 Q1&ndash;2026 Q3. Bah, humbug to premiums:
-      spot only, what you paid for the coin is your own affair.<br>
-      A home ledger, not financial advice.
+      <div class="sources">
+        Spot via CoinGecko (PAX Gold / Kinesis Silver,<br>
+        an ounce apiece). History: World Bank Pink<br>
+        Sheet, 1995 Q1&ndash;2026 Q3. Not advice.
+      </div>
+      <div class="sign">
+        <div class="bah">Bah, humbug to premiums.</div>
+        <div class="signature">E. Scrooge</div>
+        <div class="proprietor">PROPRIETOR, REFORMED</div>
+      </div>
     </footer>
   </div>
 
@@ -224,23 +232,28 @@
         $("gold-value").textContent = "\u2014";
         $("silver-value").textContent = "\u2014";
         $("total-value").textContent = "\u2014";
+        $("gold-pct").textContent = "";
+        $("silver-pct").textContent = "";
         return;
       }
       const gVal = gOz * prices.gold, sVal = sOz * prices.silver;
       const total = gVal + sVal;
-      $("gold-value").textContent = gOz ? money(gVal) : "\u2014";
-      $("silver-value").textContent = sOz ? money(sVal) : "\u2014";
+      $("gold-value").textContent = gOz ? money(gVal).slice(1) : "\u2014";
+      $("silver-value").textContent = sOz ? money(sVal).slice(1) : "\u2014";
       $("total-value").textContent = total ? money(total) : "\u2014";
       if (total > 0) {
         const gPct = (gVal / total) * 100;
-        $("donut").style.background =
-          `conic-gradient(#c9a227 0% ${gPct}%, #b9bec4 ${gPct}% 100%)`;
-        $("legend").innerHTML =
-          `<span class="dot" style="background:#c9a227"></span>Gold ${gPct.toFixed(0)}%<br>` +
-          `<span class="dot" style="background:#b9bec4"></span>Silver ${(100 - gPct).toFixed(0)}%`;
+        $("gold-pct").textContent = gPct.toFixed(0) + "%";
+        $("silver-pct").textContent = (100 - gPct).toFixed(0) + "%";
+        $("gold-bar").style.width = gPct + "%";
+        $("gold-split-label").textContent = "gold " + gPct.toFixed(0) + "%";
+        $("silver-split-label").textContent = "silver " + (100 - gPct).toFixed(0) + "%";
       } else {
-        $("donut").style.background = "conic-gradient(#e3dcc8 0% 100%)";
-        $("legend").textContent = "Enter ounces above and the split appears here.";
+        $("gold-pct").textContent = "";
+        $("silver-pct").textContent = "";
+        $("gold-bar").style.width = "50%";
+        $("gold-split-label").textContent = "gold";
+        $("silver-split-label").textContent = "silver";
       }
     }
 
@@ -255,16 +268,16 @@
         prices = { gold, silver };
         const ts = data["pax-gold"]?.last_updated_at;
         const when = ts ? new Date(ts * 1000) : new Date();
-        $("spot-badge").innerHTML =
-          "Spot: " + when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) +
-          `<span class="sub">${when.toLocaleDateString()}</span>`;
+        const day = when.toLocaleDateString([], { month: "short", day: "numeric" });
+        const time = when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        $("spot-badge").textContent = `Spot \u00b7 ${day}, ${time}`;
         $("gold-price").textContent = money0(gold);
         $("silver-price").textContent = money(silver);
         $("unavailable").style.display = "none";
         $("reckon-btn").disabled = false;
       } catch (e) {
         prices = null;
-        $("spot-badge").innerHTML = 'Prices unavailable<span class="sub">CoinGecko didn\'t answer</span>';
+        $("spot-badge").textContent = "Prices unavailable";
         $("gold-price").textContent = "\u2014";
         $("silver-price").textContent = "\u2014";
         $("unavailable").style.display = "block";
@@ -288,20 +301,20 @@
         const gain = oz * (price - then);
         const pct = ((price - then) / then) * 100;
         const isUp = gain >= 0;
-        return `${label} (spot ~${fmtThen(type, then)}/oz): ` +
+        return `\u2014 ${label} (spot ~${fmtThen(type, then)}/oz): ` +
           `<span class="${isUp ? "up" : "down"}">${isUp ? "+" : "-"}${money(Math.abs(gain))} (${isUp ? "+" : ""}${pct.toFixed(1)}%)</span>` +
-          (note ? `<div class="note">${note}</div>` : "");
+          (note ? ` <span class="note">${note}</span>` : "");
       }
 
       if (quarter && year) {
         const key = `${year}Q${quarter}`;
         const row = QUARTERS[key];
         if (row) {
-          out.innerHTML = gainLine(`Since ${year} Q${quarter}`, row[idx]);
+          out.innerHTML = gainLine(`since ${year} Q${quarter}`, row[idx]);
         } else if (key > LAST_QUARTER) {
-          out.innerHTML = `<span class="note">That quarter isn't finished yet &mdash; gain shows once it's in the table (through ${LAST_QUARTER.replace("Q", " Q")}).</span>`;
+          out.innerHTML = `<span class="note">\u2014 that quarter isn't finished yet; gain shows once it's in the table (through ${LAST_QUARTER.replace("Q", " Q")}).</span>`;
         } else {
-          out.innerHTML = `<span class="note">Quarterly table starts 1995 Q1 &mdash; no gain line before that.</span>`;
+          out.innerHTML = `<span class="note">\u2014 table starts 1995 Q1; no gain line before that.</span>`;
         }
       } else if (year && !quarter) {
         // No quarter picked: mid-year spot (Q2/Q3 average) stands in,
@@ -309,15 +322,15 @@
         const q2 = QUARTERS[`${year}Q2`];
         const q3 = QUARTERS[`${year}Q3`];
         if (q2 && q3) {
-          out.innerHTML = gainLine(`Since ${year}`, (q2[idx] + q3[idx]) / 2,
-            `No quarter picked &mdash; using mid-${year} spot. Pick a quarter for a tighter number.`);
+          out.innerHTML = gainLine(`since ${year}`, (q2[idx] + q3[idx]) / 2,
+            `No quarter picked \u2014 mid-${year} spot. Pick one for a tighter number.`);
         } else if (year > 2026) {
-          out.innerHTML = `<span class="note">That year hasn't happened yet &mdash; no gain line from the future.</span>`;
+          out.innerHTML = `<span class="note">\u2014 that year hasn't happened yet.</span>`;
         } else {
-          out.innerHTML = `<span class="note">Quarterly table starts 1995 Q1 &mdash; no gain line before that.</span>`;
+          out.innerHTML = `<span class="note">\u2014 table starts 1995 Q1; no gain line before that.</span>`;
         }
       } else if (quarter && !year) {
-        out.innerHTML = `<span class="note">Add the year too and the gain can be reckoned.</span>`;
+        out.innerHTML = `<span class="note">\u2014 add the year too.</span>`;
       } else {
         out.innerHTML = "";
       }
@@ -326,7 +339,7 @@
     async function reckon() {
       const btn = $("reckon-btn");
       btn.disabled = true;
-      btn.textContent = "Fetching fresh spot\u2026";
+      btn.textContent = "Fetching spot\u2026";
       const ok = await fetchPrices();
       if (ok) {
         gainFor("gold", 0);

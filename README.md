@@ -1,6 +1,6 @@
-# Scrooge's Ledger
+# Ledger
 
-Formerly Metalz-Calc. A home ledger, not a trading terminal: what are my gold and silver ounces worth today, and what did I make since I got them? Dickens, not Disney — dry, plain, and not too dark. Scrooge repents, after all.
+Formerly Metalz-Calc, briefly Scrooge's Ledger — the proprietor signs at the bottom now. A home ledger, not a trading terminal: what are my gold and silver ounces worth today, and what did I make since I got them? Dickens, not Disney — dry, plain, and not too dark. Scrooge repents, after all.
 
 **Live:** [metal.odesandcodes.com](https://metal.odesandcodes.com)
 
