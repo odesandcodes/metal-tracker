@@ -1,15 +1,15 @@
-# Metalz-Calc
+# Scrooge's Ledger
 
-A home tool, not a trading terminal: what are my gold and silver ounces worth today, and what did I make since I got them?
+Formerly Metalz-Calc. A home ledger, not a trading terminal: what are my gold and silver ounces worth today, and what did I make since I got them? Dickens, not Disney — dry, plain, and not too dark. Scrooge repents, after all.
 
 **Live:** [metal.odesandcodes.com](https://metal.odesandcodes.com)
 
 ## How it works
 
-1. **Spot today** loads from CoinGecko (PAX Gold and Kinesis Silver, tokens backed by 1 troy oz each — a close proxy for the spot price in the news). One call on page load, and a fresh call when you hit Calculate, so the number is current at the moment you ask. Accuracy to the dollar, not the penny or the minute.
-2. Enter your **ounces** for gold and/or silver.
+1. **Spot today** loads from CoinGecko (PAX Gold and Kinesis Silver, tokens backed by 1 troy oz each — a close proxy for the spot price in the news). One call on page load, and a fresh call when you hit Reckon gain, so the number is current at the moment you ask. Accuracy to the dollar, not the penny or the minute.
+2. **Quick tally:** enter your **ounces** for gold and/or silver and the values and full total ("In the bin") keep themselves as you type. No dates, no button.
 3. Optionally enter **when you got them** — quarter and year, e.g. Q2 2008. Year only works too: the app falls back to mid-year spot (Q2/Q3 average) and says so, since a rough memory deserves a labelled rough number, not a nag.
-4. Click **Calculate Value** to see today's value, the gold/silver split, and your gain since that quarter.
+4. Click **Reckon gain** for a fresh spot and your gain since that quarter, using the same ounces from the tally.
 
 If CoinGecko doesn't answer, the app says prices are unavailable and points you to [Kitco](https://www.kitco.com/price). It never invents fallback prices.
 
