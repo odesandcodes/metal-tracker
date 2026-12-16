@@ -342,7 +342,7 @@
         if (row) {
           out.innerHTML = gainLine(row[idx]);
         } else if (key > LAST_QUARTER) {
-          out.innerHTML = ""; gainNotes.push("that quarter isn't finished yet; gain shows once it's in the table (through ${LAST_QUARTER.replace("Q", " Q")}).");
+          out.innerHTML = ""; gainNotes.push(`that quarter isn't finished yet; gain shows once it's in the table (through ${LAST_QUARTER.replace("Q", " Q")}).`);
         } else {
           out.innerHTML = ""; gainNotes.push("table starts 1995 Q1; no gain line before that.");
         }
