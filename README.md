@@ -45,7 +45,7 @@ Calculates ROI based on purchase year vs current market price.
 - **CSS3** - Animated donut chart with conic gradients
 
 
-Automatic deployment via GitHub Actions to AWS/Caddy on push to `main`.
+Automatic deployment via Cloudflare Pages on push to `main`.
 
 ## Calculation Examples
 
